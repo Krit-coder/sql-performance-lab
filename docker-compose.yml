@@ -18,6 +18,7 @@ services:
     volumes:
       - perf-lab-data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d
+      - ./data:/data:ro            # NEW: generated CSVs, read-only
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
