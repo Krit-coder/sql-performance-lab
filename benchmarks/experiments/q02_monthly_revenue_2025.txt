@@ -1,0 +1,33 @@
+== q02_monthly_revenue_2025.sql ==
+SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, SUM(total_amount) AS revenue FROM orders WHERE YEAR(order_date) = 2025 AND status = 'DELIVERED' GROUP BY month ORDER BY month
+
+--- EXPLAIN ---
++----+-------------+--------+------------+------+--------------------------------------------------------+-------------------------------+---------+-------+---------+----------+-----------------------------------------------------------+
+| id | select_type | table  | partitions | type | possible_keys                                          | key                           | key_len | ref   | rows    | filtered | Extra                                                     |
++----+-------------+--------+------------+------+--------------------------------------------------------+-------------------------------+---------+-------+---------+----------+-----------------------------------------------------------+
+|  1 | SIMPLE      | orders | NULL       | ref  | idx_orders_customer_date,idx_orders_status_date_amount | idx_orders_status_date_amount | 82      | const | 1491480 |   100.00 | Using where; Using index; Using temporary; Using filesort |
++----+-------------+--------+------------+------+--------------------------------------------------------+-------------------------------+---------+-------+---------+----------+-----------------------------------------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Sort: `month`  (actual time=870..870 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=870..870 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=870..870 rows=12 loops=1)
+            -> Filter: (year(orders.order_date) = 2025)  (cost=167338 rows=1.49e+6) (actual time=148..671 rows=808822 loops=1)
+                -> Covering index lookup on orders using idx_orders_status_date_amount (status='DELIVERED')  (cost=167338 rows=1.49e+6) (actual time=0.0263..569 rows=2.4e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Sort: `month`  (actual time=589..589 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=589..589 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=589..589 rows=12 loops=1)
+            -> Filter: (year(orders.order_date) = 2025)  (cost=167338 rows=1.49e+6) (actual time=100..394 rows=808822 loops=1)
+                -> Covering index lookup on orders using idx_orders_status_date_amount (status='DELIVERED')  (cost=167338 rows=1.49e+6) (actual time=0.0273..293 rows=2.4e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Sort: `month`  (actual time=584..584 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=584..584 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=584..584 rows=12 loops=1)
+            -> Filter: (year(orders.order_date) = 2025)  (cost=167338 rows=1.49e+6) (actual time=95.5..401 rows=808822 loops=1)
+                -> Covering index lookup on orders using idx_orders_status_date_amount (status='DELIVERED')  (cost=167338 rows=1.49e+6) (actual time=0.0271..298 rows=2.4e+6 loops=1)
+
