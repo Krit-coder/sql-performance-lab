@@ -1,4 +1,4 @@
-param([string]$Phase = "baseline", [int]$Runs = 3)
+param([string]$Phase = "baseline", [int]$Runs = 3, [string]$QueryDir = "queries", [string]$Only = "q")
 $running = docker inspect -f '{{.State.Running}}' perf-lab-mysql 2>$null
 if ($running -ne 'true') {
     Write-Host "perf-lab-mysql is not running. Start it with: docker compose up -d --wait" -ForegroundColor Red
@@ -13,7 +13,7 @@ function Invoke-Sql([string]$sql, [string[]]$flags) {
     docker exec -e MYSQL_PWD=lab perf-lab-mysql mysql -ulab perf_lab @flags -e $sql
 }
 
-foreach ($file in Get-ChildItem queries -Filter "q*.sql" | Sort-Object Name) {
+foreach ($file in Get-ChildItem $QueryDir -Filter "$Only*.sql" | Sort-Object Name) {
     # Strip comments, collapse to one line, drop trailing semicolon
     $sql = ((Get-Content $file.FullName -Raw) -replace '--.*', '' -replace '\s+', ' ').Trim().TrimEnd(';')
     $out = Join-Path $outDir "$($file.BaseName).txt"
@@ -33,7 +33,7 @@ foreach ($file in Get-ChildItem queries -Filter "q*.sql" | Sort-Object Name) {
         }
         $median = ($times | Sort-Object)[[math]::Floor($times.Count / 2)]
     $summary += [pscustomobject]@{ query = $file.BaseName; median_ms = $median; runs_ms = ($times -join ' | ') }
-    Write-Host ("{0,-35} {1,12:N1} ms" -f $file.BaseName, $median)
+    Write-Host ("{0,-35} {1,12:N3} ms" -f $file.BaseName, $median)
 }
 
 $summary | Export-Csv (Join-Path $outDir "summary.csv") -NoTypeInformation
