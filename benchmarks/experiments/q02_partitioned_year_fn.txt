@@ -1,0 +1,33 @@
+== q02_partitioned_year_fn.sql ==
+SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, SUM(total_amount) AS revenue FROM orders_partitioned WHERE YEAR(order_date) = 2025 AND status = 'DELIVERED' GROUP BY month ORDER BY month
+
+--- EXPLAIN ---
++----+-------------+--------------------+------------------------+------+---------------+------+---------+------+---------+----------+----------------------------------------------+
+| id | select_type | table              | partitions             | type | possible_keys | key  | key_len | ref  | rows    | filtered | Extra                                        |
++----+-------------+--------------------+------------------------+------+---------------+------+---------+------+---------+----------+----------------------------------------------+
+|  1 | SIMPLE      | orders_partitioned | p2024,p2025,p2026,pmax | ALL  | PRIMARY       | NULL | NULL    | NULL | 2982105 |    10.00 | Using where; Using temporary; Using filesort |
++----+-------------+--------------------+------------------------+------+---------------+------+---------+------+---------+----------+----------------------------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Sort: `month`  (actual time=744..744 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=744..744 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=744..744 rows=12 loops=1)
+            -> Filter: ((orders_partitioned.`status` = 'DELIVERED') and (year(orders_partitioned.order_date) = 2025))  (cost=307106 rows=298211) (actual time=151..566 rows=808822 loops=1)
+                -> Table scan on orders_partitioned  (cost=307106 rows=2.98e+6) (actual time=1.04..339 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Sort: `month`  (actual time=718..718 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=718..718 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=718..718 rows=12 loops=1)
+            -> Filter: ((orders_partitioned.`status` = 'DELIVERED') and (year(orders_partitioned.order_date) = 2025))  (cost=307106 rows=298211) (actual time=137..539 rows=808822 loops=1)
+                -> Table scan on orders_partitioned  (cost=307106 rows=2.98e+6) (actual time=0.0261..310 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Sort: `month`  (actual time=720..720 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=720..720 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=720..720 rows=12 loops=1)
+            -> Filter: ((orders_partitioned.`status` = 'DELIVERED') and (year(orders_partitioned.order_date) = 2025))  (cost=307106 rows=298211) (actual time=143..543 rows=808822 loops=1)
+                -> Table scan on orders_partitioned  (cost=307106 rows=2.98e+6) (actual time=0.0268..314 rows=3e+6 loops=1)
+

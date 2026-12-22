@@ -1,0 +1,28 @@
+== q10_customer_stats.sql ==
+SELECT c.id, c.email FROM customer_stats s JOIN customers c ON c.id = s.customer_id WHERE s.order_count = 0
+
+--- EXPLAIN ---
++----+-------------+-------+------------+--------+----------------------------------+--------------------------+---------+------------------------+--------+----------+-------------+
+| id | select_type | table | partitions | type   | possible_keys                    | key                      | key_len | ref                    | rows   | filtered | Extra       |
++----+-------------+-------+------------+--------+----------------------------------+--------------------------+---------+------------------------+--------+----------+-------------+
+|  1 | SIMPLE      | s     | NULL       | ref    | PRIMARY,idx_customer_stats_count | idx_customer_stats_count | 4       | const                  | 187644 |   100.00 | Using index |
+|  1 | SIMPLE      | c     | NULL       | eq_ref | PRIMARY                          | PRIMARY                  | 8       | perf_lab.s.customer_id |      1 |   100.00 | NULL        |
++----+-------------+-------+------------+--------+----------------------------------+--------------------------+---------+------------------------+--------+----------+-------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Nested loop inner join  (cost=225444 rows=187644) (actual time=2.05..153 rows=89599 loops=1)
+    -> Covering index lookup on s using idx_customer_stats_count (order_count=0)  (cost=19036 rows=187644) (actual time=0.722..20.8 rows=89599 loops=1)
+    -> Single-row index lookup on c using PRIMARY (id=s.customer_id)  (cost=1 rows=1) (actual time=0.00133..0.00136 rows=1 loops=89599)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Nested loop inner join  (cost=84680 rows=187644) (actual time=0.347..85.6 rows=89599 loops=1)
+    -> Covering index lookup on s using idx_customer_stats_count (order_count=0)  (cost=19005 rows=187644) (actual time=0.341..7.77 rows=89599 loops=1)
+    -> Single-row index lookup on c using PRIMARY (id=s.customer_id)  (cost=0.25 rows=1) (actual time=766e-6..782e-6 rows=1 loops=89599)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Nested loop inner join  (cost=84680 rows=187644) (actual time=0.32..86.4 rows=89599 loops=1)
+    -> Covering index lookup on s using idx_customer_stats_count (order_count=0)  (cost=19005 rows=187644) (actual time=0.313..8.06 rows=89599 loops=1)
+    -> Single-row index lookup on c using PRIMARY (id=s.customer_id)  (cost=0.25 rows=1) (actual time=769e-6..786e-6 rows=1 loops=89599)
+

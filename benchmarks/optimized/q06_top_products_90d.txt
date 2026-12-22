@@ -2,42 +2,42 @@
 SELECT oi.product_id, SUM(oi.quantity) AS units_sold FROM orders o JOIN order_items oi ON oi.order_id = o.id WHERE o.status IN ('PENDING', 'SHIPPED', 'DELIVERED') AND o.order_date >= '2026-09-21' AND o.order_date < '2026-12-21' GROUP BY oi.product_id ORDER BY units_sold DESC LIMIT 10
 
 --- EXPLAIN ---
-+----+-------------+-------+------------+-------+---------------------------------------+-----------------------------------+---------+---------------+--------+----------+-----------------------------------------------------------+
-| id | select_type | table | partitions | type  | possible_keys                         | key                               | key_len | ref           | rows   | filtered | Extra                                                     |
-+----+-------------+-------+------------+-------+---------------------------------------+-----------------------------------+---------+---------------+--------+----------+-----------------------------------------------------------+
-|  1 | SIMPLE      | o     | NULL       | range | PRIMARY,idx_orders_status_date_amount | idx_orders_status_date_amount     | 87      | NULL          | 936504 |   100.00 | Using where; Using index; Using temporary; Using filesort |
-|  1 | SIMPLE      | oi    | NULL       | ref   | idx_order_items_order_product_qty     | idx_order_items_order_product_qty | 8       | perf_lab.o.id |      2 |   100.00 | Using index                                               |
-+----+-------------+-------+------------+-------+---------------------------------------+-----------------------------------+---------+---------------+--------+----------+-----------------------------------------------------------+
++----+-------------+-------+------------+-------+------------------------------------------+-----------------------------------+---------+---------------+--------+----------+-----------------------------------------------------------+
+| id | select_type | table | partitions | type  | possible_keys                            | key                               | key_len | ref           | rows   | filtered | Extra                                                     |
++----+-------------+-------+------------+-------+------------------------------------------+-----------------------------------+---------+---------------+--------+----------+-----------------------------------------------------------+
+|  1 | SIMPLE      | o     | NULL       | range | PRIMARY,idx_orders_status_date_id_amount | idx_orders_status_date_id_amount  | 87      | NULL          | 936504 |   100.00 | Using where; Using index; Using temporary; Using filesort |
+|  1 | SIMPLE      | oi    | NULL       | ref   | idx_order_items_order_product_qty        | idx_order_items_order_product_qty | 8       | perf_lab.o.id |      2 |   100.00 | Using index                                               |
++----+-------------+-------+------------+-------+------------------------------------------+-----------------------------------+---------+---------------+--------+----------+-----------------------------------------------------------+
 
 --- EXPLAIN ANALYZE run 1 ---
--> Limit: 10 row(s)  (actual time=1675..1675 rows=10 loops=1)
-    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=1675..1675 rows=10 loops=1)
-        -> Table scan on <temporary>  (actual time=1669..1672 rows=49886 loops=1)
-            -> Aggregate using temporary table  (actual time=1669..1669 rows=49886 loops=1)
-                -> Nested loop inner join  (cost=1.4e+6 rows=2.56e+6) (actual time=0.185..1337 rows=1.33e+6 loops=1)
-                    -> Filter: ((o.`status` in ('PENDING','SHIPPED','DELIVERED')) and (o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00'))  (cost=198723 rows=936504) (actual time=0.15..153 rows=475427 loops=1)
-                        -> Covering index range scan on o using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'PENDING' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'SHIPPED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00')  (cost=198723 rows=936504) (actual time=0.147..73 rows=475427 loops=1)
-                    -> Covering index lookup on oi using idx_order_items_order_product_qty (order_id=o.id)  (cost=1.01 rows=2.73) (actual time=0.00205..0.00232 rows=2.8 loops=475427)
+-> Limit: 10 row(s)  (actual time=1512..1512 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=1512..1512 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=1506..1508 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=1506..1506 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=1.4e+6 rows=2.56e+6) (actual time=0.117..1208 rows=1.33e+6 loops=1)
+                    -> Filter: ((o.`status` in ('PENDING','SHIPPED','DELIVERED')) and (o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00'))  (cost=199624 rows=936504) (actual time=0.106..234 rows=475427 loops=1)
+                        -> Covering index range scan on o using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'PENDING' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'SHIPPED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00')  (cost=199624 rows=936504) (actual time=0.104..157 rows=475427 loops=1)
+                    -> Covering index lookup on oi using idx_order_items_order_product_qty (order_id=o.id)  (cost=1.01 rows=2.73) (actual time=0.00161..0.00188 rows=2.8 loops=475427)
 
 
 --- EXPLAIN ANALYZE run 2 ---
--> Limit: 10 row(s)  (actual time=1447..1447 rows=10 loops=1)
-    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=1447..1447 rows=10 loops=1)
-        -> Table scan on <temporary>  (actual time=1441..1444 rows=49886 loops=1)
-            -> Aggregate using temporary table  (actual time=1441..1441 rows=49886 loops=1)
-                -> Nested loop inner join  (cost=1.4e+6 rows=2.56e+6) (actual time=0.126..1119 rows=1.33e+6 loops=1)
-                    -> Filter: ((o.`status` in ('PENDING','SHIPPED','DELIVERED')) and (o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00'))  (cost=198723 rows=936504) (actual time=0.118..147 rows=475427 loops=1)
-                        -> Covering index range scan on o using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'PENDING' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'SHIPPED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00')  (cost=198723 rows=936504) (actual time=0.116..71.6 rows=475427 loops=1)
-                    -> Covering index lookup on oi using idx_order_items_order_product_qty (order_id=o.id)  (cost=1.01 rows=2.73) (actual time=0.0016..0.00188 rows=2.8 loops=475427)
+-> Limit: 10 row(s)  (actual time=1436..1436 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=1436..1436 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=1430..1433 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=1430..1430 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=1.4e+6 rows=2.56e+6) (actual time=0.156..1115 rows=1.33e+6 loops=1)
+                    -> Filter: ((o.`status` in ('PENDING','SHIPPED','DELIVERED')) and (o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00'))  (cost=199624 rows=936504) (actual time=0.147..147 rows=475427 loops=1)
+                        -> Covering index range scan on o using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'PENDING' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'SHIPPED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00')  (cost=199624 rows=936504) (actual time=0.145..71.4 rows=475427 loops=1)
+                    -> Covering index lookup on oi using idx_order_items_order_product_qty (order_id=o.id)  (cost=1.01 rows=2.73) (actual time=0.00159..0.00186 rows=2.8 loops=475427)
 
 
 --- EXPLAIN ANALYZE run 3 ---
--> Limit: 10 row(s)  (actual time=1424..1424 rows=10 loops=1)
-    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=1424..1424 rows=10 loops=1)
-        -> Table scan on <temporary>  (actual time=1417..1420 rows=49886 loops=1)
-            -> Aggregate using temporary table  (actual time=1417..1417 rows=49886 loops=1)
-                -> Nested loop inner join  (cost=1.4e+6 rows=2.56e+6) (actual time=0.137..1116 rows=1.33e+6 loops=1)
-                    -> Filter: ((o.`status` in ('PENDING','SHIPPED','DELIVERED')) and (o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00'))  (cost=198723 rows=936504) (actual time=0.129..148 rows=475427 loops=1)
-                        -> Covering index range scan on o using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'PENDING' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'SHIPPED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00')  (cost=198723 rows=936504) (actual time=0.127..71 rows=475427 loops=1)
-                    -> Covering index lookup on oi using idx_order_items_order_product_qty (order_id=o.id)  (cost=1.01 rows=2.73) (actual time=0.00159..0.00186 rows=2.8 loops=475427)
+-> Limit: 10 row(s)  (actual time=1328..1328 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=1328..1328 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=1322..1325 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=1322..1322 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=1.4e+6 rows=2.56e+6) (actual time=0.137..1052 rows=1.33e+6 loops=1)
+                    -> Filter: ((o.`status` in ('PENDING','SHIPPED','DELIVERED')) and (o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00'))  (cost=199624 rows=936504) (actual time=0.115..141 rows=475427 loops=1)
+                        -> Covering index range scan on o using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'PENDING' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00') OR (status = 'SHIPPED' AND '2026-09-21 00:00:00' <= order_date < '2026-12-21 00:00:00')  (cost=199624 rows=936504) (actual time=0.113..68.3 rows=475427 loops=1)
+                    -> Covering index lookup on oi using idx_order_items_order_product_qty (order_id=o.id)  (cost=1.01 rows=2.73) (actual time=0.00149..0.00175 rows=2.8 loops=475427)
 

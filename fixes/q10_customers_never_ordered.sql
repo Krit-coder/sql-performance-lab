@@ -1,0 +1,13 @@
+-- Q10: customers who never ordered (re-engagement campaign)
+-- Problem : anti-join of 500K customers against 3M orders, returning 89,599 rows (587 ms)
+-- Finding : NOT fixable with an index. The baseline plan was already a hash antijoin: one pass
+--           over each table. The Q1 index (customer_id, order_date) makes the optimizer switch to a
+--           nested-loop antijoin with 500K index lookups, which measured about the same or slower.
+--           The query must examine every customer, so the work is inherent.
+-- Rewrite : NOT EXISTS instead of LEFT JOIN ... IS NULL - same plan in MySQL 8 (both become an
+--           antijoin) but states the intent and avoids the NOT IN trap (NOT IN returns no rows if
+--           the subquery ever yields a NULL).
+-- Design  : if this list is needed often, keep a per-customer summary (customer_stats.order_count,
+--           updated whenever an order is placed). See experiments/e02_customer_stats.sql:
+--           the lookup becomes an index ref on order_count = 0 (~8x faster on the replica),
+--           at the cost of one extra UPDATE per order insert.

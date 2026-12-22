@@ -1,2 +1,7 @@
 "query","median_ms","runs_ms"
 "q02_monthly_revenue_2025","589","870 | 589 | 584"
+"q02_partitioned_pruned","397","398 | 397 | 390"
+"q02_partitioned_year_fn","720","744 | 718 | 720"
+"q09_offset_with_indexes","1414","6185 | 1409 | 1414"
+"q10_customer_stats","86.4","153 | 85.6 | 86.4"
+"q10_left_join_with_indexes","637","2341 | 636 | 637"

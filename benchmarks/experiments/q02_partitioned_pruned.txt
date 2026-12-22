@@ -1,0 +1,33 @@
+== q02_partitioned_pruned.sql ==
+SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, SUM(total_amount) AS revenue FROM orders_partitioned WHERE status = 'DELIVERED' AND order_date >= '2025-01-01' AND order_date < '2026-01-01' GROUP BY month ORDER BY month
+
+--- EXPLAIN ---
++----+-------------+--------------------+------------+------+---------------+------+---------+------+---------+----------+----------------------------------------------+
+| id | select_type | table              | partitions | type | possible_keys | key  | key_len | ref  | rows    | filtered | Extra                                        |
++----+-------------+--------------------+------------+------+---------------+------+---------+------+---------+----------+----------------------------------------------+
+|  1 | SIMPLE      | orders_partitioned | p2025      | ALL  | PRIMARY       | NULL | NULL    | NULL | 1004602 |     1.11 | Using where; Using temporary; Using filesort |
++----+-------------+--------------------+------------+------+---------------+------+---------+------+---------+----------+----------------------------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Sort: `month`  (actual time=398..398 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=398..398 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=398..398 rows=12 loops=1)
+            -> Filter: ((orders_partitioned.`status` = 'DELIVERED') and (orders_partitioned.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders_partitioned.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=101847 rows=11160) (actual time=0.559..215 rows=808822 loops=1)
+                -> Table scan on orders_partitioned  (cost=101847 rows=1e+6) (actual time=0.554..118 rows=1.01e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Sort: `month`  (actual time=397..397 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=397..397 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=397..397 rows=12 loops=1)
+            -> Filter: ((orders_partitioned.`status` = 'DELIVERED') and (orders_partitioned.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders_partitioned.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=101847 rows=11160) (actual time=0.0301..208 rows=808822 loops=1)
+                -> Table scan on orders_partitioned  (cost=101847 rows=1e+6) (actual time=0.028..109 rows=1.01e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Sort: `month`  (actual time=390..390 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=390..390 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=390..390 rows=12 loops=1)
+            -> Filter: ((orders_partitioned.`status` = 'DELIVERED') and (orders_partitioned.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders_partitioned.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=101847 rows=11160) (actual time=0.0278..207 rows=808822 loops=1)
+                -> Table scan on orders_partitioned  (cost=101847 rows=1e+6) (actual time=0.0258..109 rows=1.01e+6 loops=1)
+

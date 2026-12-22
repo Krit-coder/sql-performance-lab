@@ -1,0 +1,5 @@
+-- Q7: order details page (items + product names for one order)
+-- Problem : no index on order_items.order_id -> full scan of 8.4M rows to find 3 lines (1,457 ms)
+-- Fix     : no new index - served by idx_order_items_order_product_qty (order_id, product_id, quantity)
+--           created for Q6. order_id is its leftmost column, so WHERE order_id = ? is a ref lookup.
+--           Not covering (unit_price, discount are read from the table), but that's only 3 row lookups.

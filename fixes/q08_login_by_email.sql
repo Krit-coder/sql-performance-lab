@@ -1,0 +1,11 @@
+-- Q8: login lookup by email (case-insensitive)
+-- Problem : LOWER(email) wraps the column, so the unique index uk_customers_email can't be used
+--           -> full scan of 500K customers on every login (94 ms)
+-- Fix     : no index change - drop LOWER(). The column collation is utf8mb4_0900_ai_ci
+--           ("ci" = case-insensitive), so email = 'Ananya.Iyer12345@MAIL.com' already matches
+--           'ananya.iyer12345@mail.com' and can use the unique index (type = const).
+--
+-- If the column had a case-SENSITIVE collation (e.g. utf8mb4_bin), the alternative is a
+-- functional index (MySQL 8.0.13+), which indexes the expression itself:
+--   CREATE INDEX idx_customers_email_lower ON customers ((LOWER(email)));
+-- Not created here: it would duplicate uk_customers_email for no gain.

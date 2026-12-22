@@ -1,0 +1,31 @@
+== q10_left_join_with_indexes.sql ==
+SELECT c.id, c.email FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL
+
+--- EXPLAIN ---
++----+-------------+-------+------------+-------+--------------------------+--------------------------+---------+---------------+--------+----------+--------------------------------------+
+| id | select_type | table | partitions | type  | possible_keys            | key                      | key_len | ref           | rows   | filtered | Extra                                |
++----+-------------+-------+------------+-------+--------------------------+--------------------------+---------+---------------+--------+----------+--------------------------------------+
+|  1 | SIMPLE      | c     | NULL       | index | NULL                     | uk_customers_email       | 602     | NULL          | 496141 |   100.00 | Using index                          |
+|  1 | SIMPLE      | o     | NULL       | ref   | idx_orders_customer_date | idx_orders_customer_date | 8       | perf_lab.c.id |      7 |    10.00 | Using where; Not exists; Using index |
++----+-------------+-------+------------+-------+--------------------------+--------------------------+---------+---------------+--------+----------+--------------------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Filter: (o.id is null)  (cost=4.14e+6 rows=3.59e+6) (actual time=1.54..2341 rows=89599 loops=1)
+    -> Nested loop antijoin  (cost=4.14e+6 rows=3.59e+6) (actual time=1.53..2336 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=0.9..691 rows=500000 loops=1)
+        -> Covering index lookup on o using idx_orders_customer_date (customer_id=c.id)  (cost=1.02 rows=7.23) (actual time=0.00322..0.00322 rows=0.821 loops=500000)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Filter: (o.id is null)  (cost=4.14e+6 rows=3.59e+6) (actual time=0.0414..636 rows=89599 loops=1)
+    -> Nested loop antijoin  (cost=4.14e+6 rows=3.59e+6) (actual time=0.0404..632 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=0.0317..45.3 rows=500000 loops=1)
+        -> Covering index lookup on o using idx_orders_customer_date (customer_id=c.id)  (cost=1.02 rows=7.23) (actual time=0.00111..0.00111 rows=0.821 loops=500000)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Filter: (o.id is null)  (cost=4.14e+6 rows=3.59e+6) (actual time=0.027..637 rows=89599 loops=1)
+    -> Nested loop antijoin  (cost=4.14e+6 rows=3.59e+6) (actual time=0.026..633 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=0.016..47.1 rows=500000 loops=1)
+        -> Covering index lookup on o using idx_orders_customer_date (customer_id=c.id)  (cost=1.02 rows=7.23) (actual time=0.00111..0.00111 rows=0.821 loops=500000)
+
