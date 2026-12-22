@@ -9,13 +9,13 @@ SELECT id, order_id, amount, status FROM invoices WHERE invoice_no = '2025000123
 +----+-------------+----------+------------+-------+------------------------+------------------------+---------+-------+------+----------+-------+
 
 --- EXPLAIN ANALYZE run 1 ---
--> Rows fetched before execution  (cost=0..0 rows=1) (actual time=376e-6..403e-6 rows=1 loops=1)
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=296e-6..333e-6 rows=1 loops=1)
 
 
 --- EXPLAIN ANALYZE run 2 ---
--> Rows fetched before execution  (cost=0..0 rows=1) (actual time=338e-6..369e-6 rows=1 loops=1)
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=321e-6..351e-6 rows=1 loops=1)
 
 
 --- EXPLAIN ANALYZE run 3 ---
--> Rows fetched before execution  (cost=0..0 rows=1) (actual time=286e-6..315e-6 rows=1 loops=1)
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=279e-6..306e-6 rows=1 loops=1)
 

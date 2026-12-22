@@ -9,16 +9,16 @@ SELECT id, customer_id, order_date, total_amount FROM orders WHERE status = 'PEN
 +----+-------------+--------+------------+-------+-------------------------------+-------------------------------+---------+------+--------+----------+-----------------------+
 
 --- EXPLAIN ANALYZE run 1 ---
--> Limit: 100 row(s)  (cost=51419 rows=100) (actual time=0.951..0.96 rows=100 loops=1)
-    -> Index range scan on orders using idx_orders_status_date_amount over (status = 'PENDING' AND order_date < '2026-12-18 00:00:00'), with index condition: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=51419 rows=114240) (actual time=0.95..0.956 rows=100 loops=1)
+-> Limit: 100 row(s)  (cost=115220 rows=100) (actual time=6.27..6.28 rows=100 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_amount over (status = 'PENDING' AND order_date < '2026-12-18 00:00:00'), with index condition: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=115220 rows=114240) (actual time=6.26..6.27 rows=100 loops=1)
 
 
 --- EXPLAIN ANALYZE run 2 ---
--> Limit: 100 row(s)  (cost=51419 rows=100) (actual time=0.447..0.456 rows=100 loops=1)
-    -> Index range scan on orders using idx_orders_status_date_amount over (status = 'PENDING' AND order_date < '2026-12-18 00:00:00'), with index condition: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=51419 rows=114240) (actual time=0.446..0.452 rows=100 loops=1)
+-> Limit: 100 row(s)  (cost=115220 rows=100) (actual time=0.401..0.409 rows=100 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_amount over (status = 'PENDING' AND order_date < '2026-12-18 00:00:00'), with index condition: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=115220 rows=114240) (actual time=0.4..0.406 rows=100 loops=1)
 
 
 --- EXPLAIN ANALYZE run 3 ---
--> Limit: 100 row(s)  (cost=51419 rows=100) (actual time=0.449..0.458 rows=100 loops=1)
-    -> Index range scan on orders using idx_orders_status_date_amount over (status = 'PENDING' AND order_date < '2026-12-18 00:00:00'), with index condition: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=51419 rows=114240) (actual time=0.448..0.454 rows=100 loops=1)
+-> Limit: 100 row(s)  (cost=115220 rows=100) (actual time=0.527..0.536 rows=100 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_amount over (status = 'PENDING' AND order_date < '2026-12-18 00:00:00'), with index condition: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=115220 rows=114240) (actual time=0.526..0.532 rows=100 loops=1)
 

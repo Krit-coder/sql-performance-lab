@@ -36,4 +36,10 @@ foreach ($file in Get-ChildItem $QueryDir -Filter "$Only*.sql" | Sort-Object Nam
     Write-Host ("{0,-35} {1,12:N3} ms" -f $file.BaseName, $median)
 }
 
-$summary | Export-Csv (Join-Path $outDir "summary.csv") -NoTypeInformation
+$csvPath = Join-Path $outDir "summary.csv"
+$kept = @()
+if (Test-Path $csvPath) {
+    # keep rows for queries not measured in this run
+    $kept = @(Import-Csv $csvPath | Where-Object { $summary.query -notcontains $_.query })
+}
+@($kept) + $summary | Sort-Object query | Export-Csv $csvPath -NoTypeInformation

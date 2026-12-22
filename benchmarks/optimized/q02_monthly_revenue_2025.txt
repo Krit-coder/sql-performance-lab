@@ -9,25 +9,25 @@ SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, SUM(total_amount) AS revenue F
 +----+-------------+--------+------------+-------+--------------------------------------------------------+-------------------------------+---------+------+---------+----------+-----------------------------------------------------------+
 
 --- EXPLAIN ANALYZE run 1 ---
--> Sort: `month`  (actual time=379..379 rows=12 loops=1)
-    -> Table scan on <temporary>  (actual time=379..379 rows=12 loops=1)
-        -> Aggregate using temporary table  (actual time=379..379 rows=12 loops=1)
-            -> Filter: ((orders.`status` = 'DELIVERED') and (orders.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=316486 rows=1.49e+6) (actual time=0.0479..195 rows=808822 loops=1)
-                -> Covering index range scan on orders using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2025-01-01 00:00:00' <= order_date < '2026-01-01 00:00:00')  (cost=316486 rows=1.49e+6) (actual time=0.041..109 rows=808822 loops=1)
+-> Sort: `month`  (actual time=446..446 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=446..446 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=446..446 rows=12 loops=1)
+            -> Filter: ((orders.`status` = 'DELIVERED') and (orders.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=316486 rows=1.49e+6) (actual time=0.14..201 rows=808822 loops=1)
+                -> Covering index range scan on orders using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2025-01-01 00:00:00' <= order_date < '2026-01-01 00:00:00')  (cost=316486 rows=1.49e+6) (actual time=0.137..114 rows=808822 loops=1)
 
 
 --- EXPLAIN ANALYZE run 2 ---
--> Sort: `month`  (actual time=369..369 rows=12 loops=1)
-    -> Table scan on <temporary>  (actual time=369..369 rows=12 loops=1)
-        -> Aggregate using temporary table  (actual time=369..369 rows=12 loops=1)
-            -> Filter: ((orders.`status` = 'DELIVERED') and (orders.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=316486 rows=1.49e+6) (actual time=0.0317..190 rows=808822 loops=1)
-                -> Covering index range scan on orders using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2025-01-01 00:00:00' <= order_date < '2026-01-01 00:00:00')  (cost=316486 rows=1.49e+6) (actual time=0.0299..108 rows=808822 loops=1)
+-> Sort: `month`  (actual time=444..444 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=444..444 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=444..444 rows=12 loops=1)
+            -> Filter: ((orders.`status` = 'DELIVERED') and (orders.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=316486 rows=1.49e+6) (actual time=0.0597..203 rows=808822 loops=1)
+                -> Covering index range scan on orders using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2025-01-01 00:00:00' <= order_date < '2026-01-01 00:00:00')  (cost=316486 rows=1.49e+6) (actual time=0.0565..113 rows=808822 loops=1)
 
 
 --- EXPLAIN ANALYZE run 3 ---
--> Sort: `month`  (actual time=403..403 rows=12 loops=1)
-    -> Table scan on <temporary>  (actual time=403..403 rows=12 loops=1)
-        -> Aggregate using temporary table  (actual time=403..403 rows=12 loops=1)
-            -> Filter: ((orders.`status` = 'DELIVERED') and (orders.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=316486 rows=1.49e+6) (actual time=0.0323..204 rows=808822 loops=1)
-                -> Covering index range scan on orders using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2025-01-01 00:00:00' <= order_date < '2026-01-01 00:00:00')  (cost=316486 rows=1.49e+6) (actual time=0.0304..116 rows=808822 loops=1)
+-> Sort: `month`  (actual time=384..384 rows=12 loops=1)
+    -> Table scan on <temporary>  (actual time=384..384 rows=12 loops=1)
+        -> Aggregate using temporary table  (actual time=384..384 rows=12 loops=1)
+            -> Filter: ((orders.`status` = 'DELIVERED') and (orders.order_date >= TIMESTAMP'2025-01-01 00:00:00') and (orders.order_date < TIMESTAMP'2026-01-01 00:00:00'))  (cost=316486 rows=1.49e+6) (actual time=0.0537..194 rows=808822 loops=1)
+                -> Covering index range scan on orders using idx_orders_status_date_amount over (status = 'DELIVERED' AND '2025-01-01 00:00:00' <= order_date < '2026-01-01 00:00:00')  (cost=316486 rows=1.49e+6) (actual time=0.0512..110 rows=808822 loops=1)
 
