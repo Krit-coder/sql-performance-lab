@@ -25,7 +25,7 @@ foreach ($file in Get-ChildItem $QueryDir -Filter "$Only*.sql" | Sort-Object Nam
     for ($i = 1; $i -le $Runs; $i++) {
         $plan = @(Invoke-Sql "EXPLAIN ANALYZE $sql" @('-N', '-s', '--raw'))
         @("", "--- EXPLAIN ANALYZE run $i ---") + $plan | Add-Content $out
-        if ($plan[0] -match 'actual time=[\d.]+\.\.([\d.]+)') { $times += [double]$Matches[1] }
+                if ($plan[0] -match 'actual time=\S+?\.\.([\d.]+(?:e[-+]?\d+)?)') { $times += [double]$Matches[1] }
     }
         if ($times.Count -eq 0) {
             Write-Warning "$($file.BaseName): no timing captured - check $out"

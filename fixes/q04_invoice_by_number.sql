@@ -1,0 +1,4 @@
+-- Q4: invoice by number
+-- Problem : invoice_no (VARCHAR) compared to a number -> implicit conversion on every row,
+--           unique index uk_invoices_invoice_no ignored, full scan of 2.4M rows (346 ms)
+-- Fix     : no index change - compare string to string (quote the value / bind as String in Java)
