@@ -1,0 +1,31 @@
+== q07_order_details.sql ==
+SELECT oi.id, oi.product_id, p.name, oi.quantity, oi.unit_price, oi.discount FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = 1500000
+
+--- EXPLAIN ---
++----+-------------+-------+------------+--------+---------------+---------+---------+------------------------+---------+----------+-------------+
+| id | select_type | table | partitions | type   | possible_keys | key     | key_len | ref                    | rows    | filtered | Extra       |
++----+-------------+-------+------------+--------+---------------+---------+---------+------------------------+---------+----------+-------------+
+|  1 | SIMPLE      | oi    | NULL       | ALL    | NULL          | NULL    | NULL    | NULL                   | 8161450 |    10.00 | Using where |
+|  1 | SIMPLE      | p     | NULL       | eq_ref | PRIMARY       | PRIMARY | 8       | perf_lab.oi.product_id |       1 |   100.00 | NULL        |
++----+-------------+-------+------------+--------+---------------+---------+---------+------------------------+---------+----------+-------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Nested loop inner join  (cost=1.74e+6 rows=816145) (actual time=710..1425 rows=3 loops=1)
+    -> Filter: (oi.order_id = 1500000)  (cost=841572 rows=816145) (actual time=708..1423 rows=3 loops=1)
+        -> Table scan on oi  (cost=841572 rows=8.16e+6) (actual time=4.13..1195 rows=8.4e+6 loops=1)
+    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=1 rows=1) (actual time=0.796..0.796 rows=1 loops=3)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Nested loop inner join  (cost=1.74e+6 rows=816145) (actual time=746..1497 rows=3 loops=1)
+    -> Filter: (oi.order_id = 1500000)  (cost=838428 rows=816145) (actual time=746..1496 rows=3 loops=1)
+        -> Table scan on oi  (cost=838428 rows=8.16e+6) (actual time=5.02..1260 rows=8.4e+6 loops=1)
+    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=1 rows=1) (actual time=0.34..0.34 rows=1 loops=3)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Nested loop inner join  (cost=1.74e+6 rows=816145) (actual time=733..1457 rows=3 loops=1)
+    -> Filter: (oi.order_id = 1500000)  (cost=838428 rows=816145) (actual time=732..1455 rows=3 loops=1)
+        -> Table scan on oi  (cost=838428 rows=8.16e+6) (actual time=4.58..1220 rows=8.4e+6 loops=1)
+    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=1 rows=1) (actual time=0.502..0.502 rows=1 loops=3)
+
