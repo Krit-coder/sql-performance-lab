@@ -1,0 +1,4 @@
+-- Q3: stuck PENDING orders
+-- Problem : full scan + filesort (413 ms)
+-- Fix     : no new index - served by idx_orders_status_date_amount (status, order_date, total_amount)
+--           created for Q2. Equality on status, range + ORDER BY on order_date = leftmost prefix.
