@@ -1,0 +1,44 @@
+== q05_overdue_invoices.sql ==
+SELECT id, invoice_no, amount, due_date FROM invoices WHERE status = 'OVERDUE' ORDER BY due_date LIMIT 50
+
+--- EXPLAIN ---
++----+-------------+----------+------------+------+---------------+------+---------+------+---------+----------+-----------------------------+
+| id | select_type | table    | partitions | type | possible_keys | key  | key_len | ref  | rows    | filtered | Extra                       |
++----+-------------+----------+------------+------+---------------+------+---------+------+---------+----------+-----------------------------+
+|  1 | SIMPLE      | invoices | NULL       | ALL  | NULL          | NULL | NULL    | NULL | 2388432 |    10.00 | Using where; Using filesort |
++----+-------------+----------+------------+------+---------------+------+---------+------+---------+----------+-----------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Limit: 50 row(s)  (cost=241783 rows=50) (actual time=338..338 rows=50 loops=1)
+    -> Sort: invoices.due_date, limit input to 50 row(s) per chunk  (cost=241783 rows=2.39e+6) (actual time=338..338 rows=50 loops=1)
+        -> Filter: (invoices.`status` = 'OVERDUE')  (cost=241783 rows=2.39e+6) (actual time=0.0666..320 rows=352447 loops=1)
+            -> Table scan on invoices  (cost=241783 rows=2.39e+6) (actual time=0.0641..239 rows=2.4e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Limit: 50 row(s)  (cost=241783 rows=50) (actual time=334..334 rows=50 loops=1)
+    -> Sort: invoices.due_date, limit input to 50 row(s) per chunk  (cost=241783 rows=2.39e+6) (actual time=334..334 rows=50 loops=1)
+        -> Filter: (invoices.`status` = 'OVERDUE')  (cost=241783 rows=2.39e+6) (actual time=0.0681..317 rows=352447 loops=1)
+            -> Table scan on invoices  (cost=241783 rows=2.39e+6) (actual time=0.0657..238 rows=2.4e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Limit: 50 row(s)  (cost=241783 rows=50) (actual time=338..338 rows=50 loops=1)
+    -> Sort: invoices.due_date, limit input to 50 row(s) per chunk  (cost=241783 rows=2.39e+6) (actual time=338..338 rows=50 loops=1)
+        -> Filter: (invoices.`status` = 'OVERDUE')  (cost=241783 rows=2.39e+6) (actual time=0.0654..320 rows=352447 loops=1)
+            -> Table scan on invoices  (cost=241783 rows=2.39e+6) (actual time=0.0631..239 rows=2.4e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 4 ---
+-> Limit: 50 row(s)  (cost=241783 rows=50) (actual time=347..347 rows=50 loops=1)
+    -> Sort: invoices.due_date, limit input to 50 row(s) per chunk  (cost=241783 rows=2.39e+6) (actual time=347..347 rows=50 loops=1)
+        -> Filter: (invoices.`status` = 'OVERDUE')  (cost=241783 rows=2.39e+6) (actual time=0.0658..327 rows=352447 loops=1)
+            -> Table scan on invoices  (cost=241783 rows=2.39e+6) (actual time=0.0635..245 rows=2.4e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 5 ---
+-> Limit: 50 row(s)  (cost=241783 rows=50) (actual time=351..351 rows=50 loops=1)
+    -> Sort: invoices.due_date, limit input to 50 row(s) per chunk  (cost=241783 rows=2.39e+6) (actual time=351..351 rows=50 loops=1)
+        -> Filter: (invoices.`status` = 'OVERDUE')  (cost=241783 rows=2.39e+6) (actual time=0.0602..332 rows=352447 loops=1)
+            -> Table scan on invoices  (cost=241783 rows=2.39e+6) (actual time=0.0578..249 rows=2.4e+6 loops=1)
+

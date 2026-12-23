@@ -1,0 +1,50 @@
+== q10_customers_never_ordered.sql ==
+SELECT c.id, c.email FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL
+
+--- EXPLAIN ---
++----+-------------+-------+------------+-------+---------------+--------------------+---------+------+---------+----------+--------------------------------------------------------+
+| id | select_type | table | partitions | type  | possible_keys | key                | key_len | ref  | rows    | filtered | Extra                                                  |
++----+-------------+-------+------------+-------+---------------+--------------------+---------+------+---------+----------+--------------------------------------------------------+
+|  1 | SIMPLE      | c     | NULL       | index | NULL          | uk_customers_email | 602     | NULL |  496141 |   100.00 | Using index                                            |
+|  1 | SIMPLE      | o     | NULL       | ALL   | NULL          | NULL               | NULL    | NULL | 2981319 |    10.00 | Using where; Not exists; Using join buffer (hash join) |
++----+-------------+-------+------------+-------+---------------+--------------------+---------+------+---------+----------+--------------------------------------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Filter: (o.id is null)  (cost=148e+9 rows=148e+9) (actual time=1037..1171 rows=89599 loops=1)
+    -> Hash antijoin (o.customer_id = c.id)  (cost=148e+9 rows=148e+9) (actual time=1037..1168 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=1.65..594 rows=500000 loops=1)
+        -> Hash
+            -> Table scan on o  (cost=635 rows=2.98e+6) (actual time=0.374..219 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Filter: (o.id is null)  (cost=148e+9 rows=148e+9) (actual time=424..556 rows=89599 loops=1)
+    -> Hash antijoin (o.customer_id = c.id)  (cost=148e+9 rows=148e+9) (actual time=424..553 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=0.022..33.7 rows=500000 loops=1)
+        -> Hash
+            -> Table scan on o  (cost=635 rows=2.98e+6) (actual time=0.332..208 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Filter: (o.id is null)  (cost=148e+9 rows=148e+9) (actual time=409..540 rows=89599 loops=1)
+    -> Hash antijoin (o.customer_id = c.id)  (cost=148e+9 rows=148e+9) (actual time=409..537 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=0.0382..32 rows=500000 loops=1)
+        -> Hash
+            -> Table scan on o  (cost=635 rows=2.98e+6) (actual time=0.327..204 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 4 ---
+-> Filter: (o.id is null)  (cost=148e+9 rows=148e+9) (actual time=408..539 rows=89599 loops=1)
+    -> Hash antijoin (o.customer_id = c.id)  (cost=148e+9 rows=148e+9) (actual time=408..536 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=0.0208..31.8 rows=500000 loops=1)
+        -> Hash
+            -> Table scan on o  (cost=635 rows=2.98e+6) (actual time=0.331..204 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 5 ---
+-> Filter: (o.id is null)  (cost=148e+9 rows=148e+9) (actual time=414..546 rows=89599 loops=1)
+    -> Hash antijoin (o.customer_id = c.id)  (cost=148e+9 rows=148e+9) (actual time=414..542 rows=89599 loops=1)
+        -> Covering index scan on c using uk_customers_email  (cost=50504 rows=496141) (actual time=0.0889..32.1 rows=500000 loops=1)
+        -> Hash
+            -> Table scan on o  (cost=635 rows=2.98e+6) (actual time=0.359..207 rows=3e+6 loops=1)
+

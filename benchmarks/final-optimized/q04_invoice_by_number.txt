@@ -1,0 +1,29 @@
+== q04_invoice_by_number.sql ==
+SELECT id, order_id, amount, status FROM invoices WHERE invoice_no = '2025000123'
+
+--- EXPLAIN ---
++----+-------------+----------+------------+-------+------------------------+------------------------+---------+-------+------+----------+-------+
+| id | select_type | table    | partitions | type  | possible_keys          | key                    | key_len | ref   | rows | filtered | Extra |
++----+-------------+----------+------------+-------+------------------------+------------------------+---------+-------+------+----------+-------+
+|  1 | SIMPLE      | invoices | NULL       | const | uk_invoices_invoice_no | uk_invoices_invoice_no | 82      | const |    1 |   100.00 | NULL  |
++----+-------------+----------+------------+-------+------------------------+------------------------+---------+-------+------+----------+-------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=320e-6..347e-6 rows=1 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=299e-6..335e-6 rows=1 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=302e-6..336e-6 rows=1 loops=1)
+
+
+--- EXPLAIN ANALYZE run 4 ---
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=308e-6..336e-6 rows=1 loops=1)
+
+
+--- EXPLAIN ANALYZE run 5 ---
+-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=276e-6..303e-6 rows=1 loops=1)
+

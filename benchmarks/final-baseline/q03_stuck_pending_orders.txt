@@ -1,0 +1,44 @@
+== q03_stuck_pending_orders.sql ==
+SELECT id, customer_id, order_date, total_amount FROM orders WHERE status = 'PENDING' AND order_date < '2026-12-18' ORDER BY order_date LIMIT 100
+
+--- EXPLAIN ---
++----+-------------+--------+------------+------+---------------+------+---------+------+---------+----------+-----------------------------+
+| id | select_type | table  | partitions | type | possible_keys | key  | key_len | ref  | rows    | filtered | Extra                       |
++----+-------------+--------+------------+------+---------------+------+---------+------+---------+----------+-----------------------------+
+|  1 | SIMPLE      | orders | NULL       | ALL  | NULL          | NULL | NULL    | NULL | 2981319 |     3.33 | Using where; Using filesort |
++----+-------------+--------+------------+------+---------------+------+---------+------+---------+----------+-----------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Limit: 100 row(s)  (cost=302258 rows=100) (actual time=416..416 rows=100 loops=1)
+    -> Sort: orders.order_date, limit input to 100 row(s) per chunk  (cost=302258 rows=2.98e+6) (actual time=416..416 rows=100 loops=1)
+        -> Filter: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=302258 rows=2.98e+6) (actual time=0.0288..412 rows=59802 loops=1)
+            -> Table scan on orders  (cost=302258 rows=2.98e+6) (actual time=0.0253..305 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Limit: 100 row(s)  (cost=302258 rows=100) (actual time=405..405 rows=100 loops=1)
+    -> Sort: orders.order_date, limit input to 100 row(s) per chunk  (cost=302258 rows=2.98e+6) (actual time=405..405 rows=100 loops=1)
+        -> Filter: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=302258 rows=2.98e+6) (actual time=0.0276..401 rows=59802 loops=1)
+            -> Table scan on orders  (cost=302258 rows=2.98e+6) (actual time=0.0246..299 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Limit: 100 row(s)  (cost=302258 rows=100) (actual time=416..416 rows=100 loops=1)
+    -> Sort: orders.order_date, limit input to 100 row(s) per chunk  (cost=302258 rows=2.98e+6) (actual time=416..416 rows=100 loops=1)
+        -> Filter: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=302258 rows=2.98e+6) (actual time=0.0307..412 rows=59802 loops=1)
+            -> Table scan on orders  (cost=302258 rows=2.98e+6) (actual time=0.0277..306 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 4 ---
+-> Limit: 100 row(s)  (cost=302258 rows=100) (actual time=392..392 rows=100 loops=1)
+    -> Sort: orders.order_date, limit input to 100 row(s) per chunk  (cost=302258 rows=2.98e+6) (actual time=392..392 rows=100 loops=1)
+        -> Filter: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=302258 rows=2.98e+6) (actual time=0.0288..389 rows=59802 loops=1)
+            -> Table scan on orders  (cost=302258 rows=2.98e+6) (actual time=0.0256..289 rows=3e+6 loops=1)
+
+
+--- EXPLAIN ANALYZE run 5 ---
+-> Limit: 100 row(s)  (cost=302258 rows=100) (actual time=393..393 rows=100 loops=1)
+    -> Sort: orders.order_date, limit input to 100 row(s) per chunk  (cost=302258 rows=2.98e+6) (actual time=393..393 rows=100 loops=1)
+        -> Filter: ((orders.`status` = 'PENDING') and (orders.order_date < TIMESTAMP'2026-12-18 00:00:00'))  (cost=302258 rows=2.98e+6) (actual time=0.0283..389 rows=59802 loops=1)
+            -> Table scan on orders  (cost=302258 rows=2.98e+6) (actual time=0.0251..289 rows=3e+6 loops=1)
+

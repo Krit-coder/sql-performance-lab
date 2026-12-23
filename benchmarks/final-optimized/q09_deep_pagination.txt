@@ -1,0 +1,34 @@
+== q09_deep_pagination.sql ==
+SELECT id, customer_id, order_date, total_amount FROM orders WHERE status = 'DELIVERED' AND (order_date < '2025-12-10 22:32:05' OR (order_date = '2025-12-10 22:32:05' AND id < 1356767)) ORDER BY order_date DESC, id DESC LIMIT 20
+
+--- EXPLAIN ---
++----+-------------+--------+------------+-------+------------------------------------------+----------------------------------+---------+------+---------+----------+--------------------------------------------+
+| id | select_type | table  | partitions | type  | possible_keys                            | key                              | key_len | ref  | rows    | filtered | Extra                                      |
++----+-------------+--------+------------+-------+------------------------------------------+----------------------------------+---------+------+---------+----------+--------------------------------------------+
+|  1 | SIMPLE      | orders | NULL       | range | PRIMARY,idx_orders_status_date_id_amount | idx_orders_status_date_id_amount | 95      | NULL | 1492303 |   100.00 | Using index condition; Backward index scan |
++----+-------------+--------+------------+-------+------------------------------------------+----------------------------------+---------+------+---------+----------+--------------------------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Limit: 20 row(s)  (cost=309519 rows=20) (actual time=31.7..31.7 rows=20 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND order_date < '2025-12-10 22:32:05') OR (status = 'DELIVERED' AND order_date = '2025-12-10 22:32:05' AND id < 1356767) (reverse), with index condition: ((orders.`status` = 'DELIVERED') and ((orders.order_date < TIMESTAMP'2025-12-10 22:32:05') or ((orders.order_date = TIMESTAMP'2025-12-10 22:32:05') and (orders.id < 1356767))))  (cost=309519 rows=1.49e+6) (actual time=31.7..31.7 rows=20 loops=1)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Limit: 20 row(s)  (cost=309519 rows=20) (actual time=0.435..0.438 rows=20 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND order_date < '2025-12-10 22:32:05') OR (status = 'DELIVERED' AND order_date = '2025-12-10 22:32:05' AND id < 1356767) (reverse), with index condition: ((orders.`status` = 'DELIVERED') and ((orders.order_date < TIMESTAMP'2025-12-10 22:32:05') or ((orders.order_date = TIMESTAMP'2025-12-10 22:32:05') and (orders.id < 1356767))))  (cost=309519 rows=1.49e+6) (actual time=0.434..0.436 rows=20 loops=1)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Limit: 20 row(s)  (cost=309519 rows=20) (actual time=0.498..0.501 rows=20 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND order_date < '2025-12-10 22:32:05') OR (status = 'DELIVERED' AND order_date = '2025-12-10 22:32:05' AND id < 1356767) (reverse), with index condition: ((orders.`status` = 'DELIVERED') and ((orders.order_date < TIMESTAMP'2025-12-10 22:32:05') or ((orders.order_date = TIMESTAMP'2025-12-10 22:32:05') and (orders.id < 1356767))))  (cost=309519 rows=1.49e+6) (actual time=0.497..0.499 rows=20 loops=1)
+
+
+--- EXPLAIN ANALYZE run 4 ---
+-> Limit: 20 row(s)  (cost=309519 rows=20) (actual time=0.405..0.408 rows=20 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND order_date < '2025-12-10 22:32:05') OR (status = 'DELIVERED' AND order_date = '2025-12-10 22:32:05' AND id < 1356767) (reverse), with index condition: ((orders.`status` = 'DELIVERED') and ((orders.order_date < TIMESTAMP'2025-12-10 22:32:05') or ((orders.order_date = TIMESTAMP'2025-12-10 22:32:05') and (orders.id < 1356767))))  (cost=309519 rows=1.49e+6) (actual time=0.404..0.407 rows=20 loops=1)
+
+
+--- EXPLAIN ANALYZE run 5 ---
+-> Limit: 20 row(s)  (cost=309519 rows=20) (actual time=0.511..0.514 rows=20 loops=1)
+    -> Index range scan on orders using idx_orders_status_date_id_amount over (status = 'DELIVERED' AND order_date < '2025-12-10 22:32:05') OR (status = 'DELIVERED' AND order_date = '2025-12-10 22:32:05' AND id < 1356767) (reverse), with index condition: ((orders.`status` = 'DELIVERED') and ((orders.order_date < TIMESTAMP'2025-12-10 22:32:05') or ((orders.order_date = TIMESTAMP'2025-12-10 22:32:05') and (orders.id < 1356767))))  (cost=309519 rows=1.49e+6) (actual time=0.51..0.513 rows=20 loops=1)
+

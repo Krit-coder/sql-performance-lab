@@ -1,0 +1,65 @@
+== q06_top_products_90d.sql ==
+SELECT oi.product_id, SUM(oi.quantity) AS units_sold FROM orders o JOIN order_items oi ON oi.order_id = o.id WHERE o.order_date >= '2026-09-21' AND o.order_date < '2026-12-21' AND o.status <> 'CANCELLED' GROUP BY oi.product_id ORDER BY units_sold DESC LIMIT 10
+
+--- EXPLAIN ---
++----+-------------+-------+------------+--------+---------------+---------+---------+----------------------+---------+----------+---------------------------------+
+| id | select_type | table | partitions | type   | possible_keys | key     | key_len | ref                  | rows    | filtered | Extra                           |
++----+-------------+-------+------------+--------+---------------+---------+---------+----------------------+---------+----------+---------------------------------+
+|  1 | SIMPLE      | oi    | NULL       | ALL    | NULL          | NULL    | NULL    | NULL                 | 8161450 |   100.00 | Using temporary; Using filesort |
+|  1 | SIMPLE      | o     | NULL       | eq_ref | PRIMARY       | PRIMARY | 8       | perf_lab.oi.order_id |       1 |    10.00 | Using where                     |
++----+-------------+-------+------------+--------+---------------+---------+---------+----------------------+---------+----------+---------------------------------+
+
+--- EXPLAIN ANALYZE run 1 ---
+-> Limit: 10 row(s)  (actual time=7205..7205 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=7205..7205 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=7199..7202 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=7199..7199 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=3.7e+6 rows=815982) (actual time=2.89..6798 rows=1.33e+6 loops=1)
+                    -> Table scan on oi  (cost=847475 rows=8.16e+6) (actual time=2.85..1305 rows=8.4e+6 loops=1)
+                    -> Filter: ((o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00') and (o.`status` <> 'CANCELLED'))  (cost=0.25 rows=0.1) (actual time=587e-6..594e-6 rows=0.158 loops=8.4e+6)
+                        -> Single-row index lookup on o using PRIMARY (id=oi.order_id)  (cost=0.25 rows=1) (actual time=476e-6..491e-6 rows=1 loops=8.4e+6)
+
+
+--- EXPLAIN ANALYZE run 2 ---
+-> Limit: 10 row(s)  (actual time=7208..7208 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=7208..7208 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=7202..7205 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=7202..7202 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=5.19e+6 rows=815982) (actual time=3.83..6818 rows=1.33e+6 loops=1)
+                    -> Table scan on oi  (cost=838884 rows=8.16e+6) (actual time=3.61..1384 rows=8.4e+6 loops=1)
+                    -> Filter: ((o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00') and (o.`status` <> 'CANCELLED'))  (cost=0.433 rows=0.1) (actual time=580e-6..588e-6 rows=0.158 loops=8.4e+6)
+                        -> Single-row index lookup on o using PRIMARY (id=oi.order_id)  (cost=0.433 rows=1) (actual time=470e-6..485e-6 rows=1 loops=8.4e+6)
+
+
+--- EXPLAIN ANALYZE run 3 ---
+-> Limit: 10 row(s)  (actual time=7109..7109 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=7109..7109 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=7103..7106 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=7103..7103 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=5.19e+6 rows=815982) (actual time=3.03..6738 rows=1.33e+6 loops=1)
+                    -> Table scan on oi  (cost=838884 rows=8.16e+6) (actual time=2.84..1391 rows=8.4e+6 loops=1)
+                    -> Filter: ((o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00') and (o.`status` <> 'CANCELLED'))  (cost=0.433 rows=0.1) (actual time=570e-6..577e-6 rows=0.158 loops=8.4e+6)
+                        -> Single-row index lookup on o using PRIMARY (id=oi.order_id)  (cost=0.433 rows=1) (actual time=460e-6..476e-6 rows=1 loops=8.4e+6)
+
+
+--- EXPLAIN ANALYZE run 4 ---
+-> Limit: 10 row(s)  (actual time=7074..7074 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=7074..7074 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=7068..7071 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=7068..7068 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=5.19e+6 rows=815982) (actual time=3.32..6702 rows=1.33e+6 loops=1)
+                    -> Table scan on oi  (cost=838884 rows=8.16e+6) (actual time=3.14..1369 rows=8.4e+6 loops=1)
+                    -> Filter: ((o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00') and (o.`status` <> 'CANCELLED'))  (cost=0.433 rows=0.1) (actual time=568e-6..575e-6 rows=0.158 loops=8.4e+6)
+                        -> Single-row index lookup on o using PRIMARY (id=oi.order_id)  (cost=0.433 rows=1) (actual time=459e-6..475e-6 rows=1 loops=8.4e+6)
+
+
+--- EXPLAIN ANALYZE run 5 ---
+-> Limit: 10 row(s)  (actual time=7180..7180 rows=10 loops=1)
+    -> Sort: units_sold DESC, limit input to 10 row(s) per chunk  (actual time=7180..7180 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=7175..7177 rows=49886 loops=1)
+            -> Aggregate using temporary table  (actual time=7175..7175 rows=49886 loops=1)
+                -> Nested loop inner join  (cost=5.19e+6 rows=815982) (actual time=3.38..6787 rows=1.33e+6 loops=1)
+                    -> Table scan on oi  (cost=838884 rows=8.16e+6) (actual time=3.14..1394 rows=8.4e+6 loops=1)
+                    -> Filter: ((o.order_date >= TIMESTAMP'2026-09-21 00:00:00') and (o.order_date < TIMESTAMP'2026-12-21 00:00:00') and (o.`status` <> 'CANCELLED'))  (cost=0.433 rows=0.1) (actual time=575e-6..582e-6 rows=0.158 loops=8.4e+6)
+                        -> Single-row index lookup on o using PRIMARY (id=oi.order_id)  (cost=0.433 rows=1) (actual time=464e-6..480e-6 rows=1 loops=8.4e+6)
+
